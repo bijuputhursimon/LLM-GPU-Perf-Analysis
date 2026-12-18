@@ -5,7 +5,7 @@ and LLM inference across different GPU architectures.
 
 ## Features
 
-- **GPU architecture block diagram GUI** (tkinter) with editable parameters for
+- **GPU architecture block diagram GUI** (PySide6) with editable parameters for
   compute engines, L2 cache, and DRAM, plus connection bandwidths.
 - **GEMM cost model** that sweeps matrix sizes and predicts the best kernel
   configuration (tile size, blocking) per size, with a roofline plot.
@@ -50,7 +50,7 @@ print(result["decode_tps"], "tok/s")
 | `gpu_model/cost_model.py` | Roofline cost model for GEMM |
 | `gpu_model/sweep.py` | Matrix-size sweep utilities |
 | `gpu_model/llm.py` | LLM inference roofline predictor |
-| `gpu_gui.py` | Tkinter GUI (block diagram + GEMM study + LLM panel) |
+| `gpu_gui.py` | PySide6 GUI (block diagram + GEMM study + LLM panel) |
 | `study.py` | CLI entry point |
 | `make_architecture_doc.py` | Generates the architecture PDF document |
 | `GPU_MODEL_Architecture.pdf` | Architecture document (v2.0) |
@@ -58,5 +58,9 @@ print(result["decode_tps"], "tok/s")
 ## Requirements
 
 - Python 3.10+
-- tkinter (bundled with the standard Python installer)
-- matplotlib (for the roofline plot in the GUI)
+- PySide6 (GUI toolkit, includes QtCharts for the roofline plot)
+- numpy
+
+```bash
+pip install PySide6 numpy
+```
