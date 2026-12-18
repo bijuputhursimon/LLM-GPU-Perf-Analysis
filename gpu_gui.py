@@ -14,8 +14,8 @@ from PySide6.QtGui import (QColor, QFont, QPainter, QPen, QBrush, QPalette)
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QLabel,
                                QComboBox, QPushButton, QPlainTextEdit,
                                QTableWidget, QTableWidgetItem, QVBoxLayout,
-                               QHBoxLayout, QGroupBox, QSpinBox, QSlider,
-                               QDialog, QLineEdit, QMessageBox)
+                               QHBoxLayout, QGridLayout, QGroupBox, QSpinBox,
+                               QSlider, QDialog, QLineEdit, QMessageBox)
 from PySide6.QtCharts import (QChart, QChartView, QLineSeries, QScatterSeries,
                               QValueAxis)
 
@@ -448,9 +448,11 @@ class App(QMainWindow):
             f"{s[0]},{s[1]},{s[2]}" for s in
             [(256, 256, 256), (512, 512, 512), (1024, 1024, 1024),
              (2048, 2048, 2048), (4096, 4096, 4096), (4096, 4096, 64)]))
-        # Re-run automatically when the size list is edited.
-        self.sizes_text.textChanged.connect(self._on_sizes_modified)
         ctrl_layout.addWidget(self.sizes_text)
+        # Re-run automatically when the size list is edited. Connect after
+        # seeding the text so the initial content does not trigger a run
+        # before the results table and chart exist.
+        self.sizes_text.textChanged.connect(self._on_sizes_modified)
 
         run_btn = QPushButton("Run study")
         run_btn.clicked.connect(self.run_study)
