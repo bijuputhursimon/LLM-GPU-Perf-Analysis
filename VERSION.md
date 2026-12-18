@@ -3,6 +3,20 @@
 This file tracks the version history of the LLM-GPU-Perf-Analysis project.
 Every tagged release must add an entry here (newest first).
 
+## v1.1 — 2026-12-18
+
+Documentation and provenance release.
+
+- Added `SOURCES.md`: per-parameter provenance tables for all 3 GPU presets and
+  all 5 LLM presets, marking each value as published (with source) or assumed.
+- Added verified source URLs throughout `SOURCES.md` (CUDA Programming Guide,
+  NVIDIA Blackwell whitepaper, HuggingFace model cards/configs, arXiv, Intel
+  Newsroom, etc.), with notes where a source could not be verified.
+- Added a prominent disclaimer: assumed values are AI-generated placeholders,
+  not derived from insider sources and not verified against real hardware.
+- Docstring pointers to `SOURCES.md` in `gpu_model/hardware.py` and
+  `gpu_model/llm.py`; README layout table updated.
+
 ## v1.0 — 2026-12-18
 
 First public release.
