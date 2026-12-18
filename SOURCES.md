@@ -1,5 +1,14 @@
 # Parameter Sources & References
 
+> ## Disclaimer — placeholder values
+> The parameter values in this project are **placeholders based on initial
+> AI-generated assumptions**. They have **not** been derived from any insider
+> sources, vendor disclosures, or hands-on measurements, and they are **not
+> verified** against real hardware. Do not use the model's outputs for
+> capacity planning, purchasing decisions, or any purpose requiring accurate
+> figures. Treat every number as illustrative until it is replaced with
+> measured or officially published data.
+
 Provenance for every GPU architecture parameter and LLM model parameter used in
 this project. Values marked **[assumption]** are engineering estimates chosen to
 be plausible for the class of hardware; they are not published figures. All
