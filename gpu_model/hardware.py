@@ -1,6 +1,9 @@
 """Parameterized GPU hardware model.
 
 All bandwidths in bytes/s, clocks in Hz, sizes in bytes.
+
+Parameter provenance (published spec vs. engineering assumption) for every
+GPU preset is documented in SOURCES.md at the repository root.
 """
 
 from dataclasses import dataclass

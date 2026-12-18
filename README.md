@@ -57,6 +57,8 @@ print(result["decode_tps"], "tok/s")
 | `make_users_guide.py` | Generates the user guide PDF document |
 | `GPU_MODEL_User_Guide.pdf` | User guide for the GUI and model |
 | `requirements.txt` | Python dependencies |
+| `SOURCES.md` | References for every GPU and LLM parameter (published vs. assumed) |
+| `VERSION.md` | Version notes for tagged releases |
 
 ## Requirements
 

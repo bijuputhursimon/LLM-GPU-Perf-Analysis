@@ -11,6 +11,10 @@ The model is roofline-based:
 
 All parameters are editable so the model can be retargeted to other
 GPUs or quantization schemes.
+
+Parameter provenance (model cards / config.json vs. engineering
+assumptions) for every LLM preset and serving parameter is documented
+in SOURCES.md at the repository root.
 """
 
 from dataclasses import dataclass
