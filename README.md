@@ -54,6 +54,8 @@ print(result["decode_tps"], "tok/s")
 | `study.py` | CLI entry point |
 | `make_architecture_doc.py` | Generates the architecture PDF document |
 | `GPU_MODEL_Architecture.pdf` | Architecture document (v2.0) |
+| `make_users_guide.py` | Generates the user guide PDF document |
+| `GPU_MODEL_User_Guide.pdf` | User guide for the GUI and model |
 
 ## Requirements
 
