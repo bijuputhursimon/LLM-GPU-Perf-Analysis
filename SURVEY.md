@@ -79,7 +79,33 @@ ideas we can adopt directly.
 - **Transformer Engine:** https://docs.nvidia.com/deeplearning/transformer-engine/ —
   FP8 / MXFP8 / NVFP4 reference.
 
-### 2.5 Adoptable NVIDIA features (10)
+### 2.5 NVIDIA Dynamo (inference orchestration layer)
+- **URLs:** https://github.com/ai-dynamo/dynamo , https://docs.nvidia.com/dynamo/
+- **What it is:** NVIDIA's open-source (Apache-2.0), datacenter-scale distributed
+  inference serving framework — ~8.7k stars, very active (docs at v1.8.0). Built in
+  Rust for performance with Python for extensibility.
+- **Positioning:** Dynamo is the *orchestration layer above* inference engines — it
+  does not replace vLLM, SGLang, or TensorRT-LLM; it turns them into a coordinated
+  multi-node inference system.
+- **Key features:**
+  - **Disaggregated serving** — prefill and decode run on independently scaled
+    worker pools (separate GPUs/nodes per phase).
+  - **KV-aware intelligent routing** — routes requests to workers that already hold
+    relevant KV-cache blocks, avoiding redundant prefill computation.
+  - **Multi-tier KV caching** — KV blocks tiered across HBM / host DRAM / disk /
+    remote stores.
+  - **SLA-driven autoscaling** — scales replicas to meet latency SLOs at minimum TCO,
+    with fast cold-starts for new replicas.
+- **Scope:** LLM, reasoning, multimodal, and video-generation workloads; Kubernetes
+  native; integrates vLLM / SGLang / TensorRT-LLM backends.
+- **Relevance to us:** Dynamo is a *serving framework*, not a performance model — but
+  its concepts map directly onto our serving-dynamics gap (§4.1 item 1): a
+  disaggregated-serving cost model (separate prefill/decode throughput per pool),
+  KV-cache tiering effects on TTFT, and SLA-aware capacity search are all things our
+  analytical model could emulate. Its roadmap is public:
+  https://github.com/ai-dynamo/dynamo/issues/14124.
+
+### 2.6 Adoptable NVIDIA features (10)
 1. SpeedOfLight % normalization (achieved vs peak, per kernel).
 2. Per-precision roofline ceilings (FP32 / FP16 / FP8 / INT8 / NVFP4).
 3. Three-way memory limiting taxonomy (Mem Busy / Max Bandwidth / Mem Pipes Busy).
@@ -166,6 +192,7 @@ ideas we can adopt directly.
 | carm-roofline | https://github.com/champ-hub/carm-roofline | — | Active |
 | triton-kernels | https://github.com/bassrehab/triton-kernels | — | Kernel collection |
 | DeepSpeed | https://github.com/deepspeedai/DeepSpeed | — | Not a cost-model tool |
+| NVIDIA Dynamo | https://github.com/ai-dynamo/dynamo | 8.7k★ Apache-2.0 | Datacenter-scale inference *orchestration* (not a simulator): disaggregated prefill/decode, KV-aware routing, multi-tier KV cache, SLA autoscaling; Rust+Python over vLLM/SGLang/TensorRT-LLM (§2.5) |
 
 **Not found:** Splitwise simulator, SimLLM, Google Ailment, standalone Ansor repo.
 
@@ -226,7 +253,8 @@ MoE-offload feature has no strong open-source competitor.
 
 ### High value, high effort
 10. **Serving dynamics** — queuing / continuous batching / SLO capacity search (Vidur,
-    llmservingsim).
+    llmservingsim); model disaggregated prefill/decode pools and KV-cache tiering as
+    Dynamo does in production (NVIDIA Dynamo, §2.5).
 11. **Contention model** — Hong & Kim style queueing for MSHRs / DRAM channels.
 12. **Multi-GPU / interconnect performance** — extend the block diagram beyond topology.
 13. **Validation against real hardware** — measure a few GEMM/LLM points on real GPUs and
