@@ -59,6 +59,7 @@ print(result["decode_tps"], "tok/s")
 | `requirements.txt` | Python dependencies |
 | `SOURCES.md` | References for every GPU and LLM parameter (published vs. assumed). **Note:** assumed values are AI-generated placeholders, not verified — see the disclaimer in that file |
 | `VERSION.md` | Version notes for tagged releases |
+| `SURVEY.md` | Detailed survey of GPU/LLM performance models (literature, NVIDIA tooling, open source) — feature comparison, gaps, and prioritized improvement roadmap |
 
 ## Requirements
 
