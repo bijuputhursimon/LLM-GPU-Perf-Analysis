@@ -105,7 +105,47 @@ ideas we can adopt directly.
   analytical model could emulate. Its roadmap is public:
   https://github.com/ai-dynamo/dynamo/issues/14124.
 
-### 2.6 Adoptable NVIDIA features (10)
+### 2.6 AI Configurator (aiconfigurator) — offline LLM serving config optimizer
+- **URLs:** https://github.com/ai-dynamo/aiconfigurator , paper:
+  https://arxiv.org/abs/2601.06288 ("AIConfigurator: Lightning-Fast Configuration
+  Optimization for Multi-Framework LLM Serving")
+- **What it is:** NVIDIA's open-source (Apache-2.0, ~479★) *offline configuration
+  search* tool for disaggregated LLM serving — "Offline optimization of your
+  disaggregated Dynamo graph". Given a model, GPU type, and GPU count, it searches
+  the deployment configuration space (prefill/decode worker counts, per-worker
+  parallelism, batch sizes, replica counts) and emits ready-to-deploy config files
+  for **Dynamo or llm-d**. Backends: TensorRT-LLM (default), vLLM, SGLang.
+- **How it models performance:** not a pure analytical model — it ships *collected
+  silicon performance data* (checked-in Parquet profiles per system, e.g.
+  `h200_sxm`) and falls back to Speed-Of-Light + empirical estimates. Four database
+  modes: `SILICON` (default, measured data only — the reproducible mode), `HYBRID`
+  (silicon where available, else SOL+empirical), `EMPIRICAL`, and `SOL`
+  (speed-of-light only; non-SILICON modes are research-grade).
+- **Key features:**
+  - **SLA-driven search** — constraints via `--ttft`, `--tpot`, or end-to-end
+    `--request-latency`; returns the best config meeting the SLA.
+  - **Procurement sizing** (`recommend` mode) — minimum GPU count to meet an SLA at
+    a target request rate / concurrency.
+  - **Agg vs disagg comparison + Pareto frontier** — tokens/s/GPU-cluster vs
+    tokens/s/user, with xPyD replica math (total GPUs = replicas × GPUs/replica).
+  - **Experiment sweeps** (`exp` mode, YAML-defined, incl. heterogeneous setups)
+    and a `support` mode to verify model/hardware coverage.
+- **Architecture:** two wheels — `aiconfigurator` (CLI/generator) plus
+  `aiconfigurator-core` (SDK, model/system data, native **Rust/PyO3** extension).
+  Python 3.11–3.13; PyPI wheels are **Linux x86-64 only** (no supported Windows
+  install path).
+- **Status caveat:** AIConfigurator is in a **maintenance-only transition to
+  AISimulate** (https://github.com/ai-dynamo/aisimulate) — new features and model
+  coverage are being developed there; AIC accepts only bug/security fixes.
+- **Relevance to us:** this is the closest NVIDIA tool to *our* use case — it
+  answers "what config is optimal for this model on this GPU fleet" using measured
+  data + SOL. Two ideas are directly adoptable: (1) the **SOL+silicon hybrid
+  estimation** (our model is pure-SOL; measured calibration points would raise its
+  accuracy, cf. roadmap item 13), and (2) **SLA-driven config search** over
+  disaggregated prefill/decode pools (pairs with roadmap item 10). Its
+  agg-vs-disagg Pareto output is a good template for our LLM predictor's reporting.
+
+### 2.7 Adoptable NVIDIA features (10)
 1. SpeedOfLight % normalization (achieved vs peak, per kernel).
 2. Per-precision roofline ceilings (FP32 / FP16 / FP8 / INT8 / NVFP4).
 3. Three-way memory limiting taxonomy (Mem Busy / Max Bandwidth / Mem Pipes Busy).
@@ -193,6 +233,7 @@ ideas we can adopt directly.
 | triton-kernels | https://github.com/bassrehab/triton-kernels | — | Kernel collection |
 | DeepSpeed | https://github.com/deepspeedai/DeepSpeed | — | Not a cost-model tool |
 | NVIDIA Dynamo | https://github.com/ai-dynamo/dynamo | 8.7k★ Apache-2.0 | Datacenter-scale inference *orchestration* (not a simulator): disaggregated prefill/decode, KV-aware routing, multi-tier KV cache, SLA autoscaling; Rust+Python over vLLM/SGLang/TensorRT-LLM (§2.5) |
+| NVIDIA AI Configurator | https://github.com/ai-dynamo/aiconfigurator | 479★ Apache-2.0 | Offline config-space search for disaggregated LLM serving; measured silicon data + SOL/empirical perf models; emits Dynamo/llm-d configs; maintenance-only, transitioning to AISimulate (§2.6) |
 
 **Not found:** Splitwise simulator, SimLLM, Google Ailment, standalone Ansor repo.
 
@@ -254,7 +295,8 @@ MoE-offload feature has no strong open-source competitor.
 ### High value, high effort
 10. **Serving dynamics** — queuing / continuous batching / SLO capacity search (Vidur,
     llmservingsim); model disaggregated prefill/decode pools and KV-cache tiering as
-    Dynamo does in production (NVIDIA Dynamo, §2.5).
+    Dynamo does in production (NVIDIA Dynamo, §2.5), and add SLA-driven config search
+    over those pools as NVIDIA AI Configurator does (§2.6).
 11. **Contention model** — Hong & Kim style queueing for MSHRs / DRAM channels.
 12. **Multi-GPU / interconnect performance** — extend the block diagram beyond topology.
 13. **Validation against real hardware** — measure a few GEMM/LLM points on real GPUs and
